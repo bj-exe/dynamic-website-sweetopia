@@ -1,0 +1,61 @@
+@model OwnerListViewModel
+@{
+    ViewData["Title"] = "Owners manager";
+}
+
+<div class="admin-card">
+    <div class="card-head">
+        <div>
+            <div class="eyebrow">Store management</div>
+            <h2>Owners</h2>
+        </div>
+        <a class="btn btn-primary" asp-action="Create"><icon name="plus" size="18" /> Add owner</a>
+    </div>
+
+    <form method="get" class="toolbar">
+        <div class="search">
+            <icon name="search" size="18" />
+            <input name="q" value="@Model.Q" class="input" placeholder="Search owners..." aria-label="Search owners" />
+        </div>
+        <select name="status" class="select" aria-label="Filter by status" onchange="this.form.requestSubmit()">
+            <option value="">All status</option>
+            <option value="Shown" selected="@(Model.Status == "Shown")">Shown</option>
+            <option value="Hidden" selected="@(Model.Status == "Hidden")">Hidden</option>
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+
+    @if (Model.Owners.Count == 0)
+    {
+        <p class="muted" style="padding:1.5rem 0">No owners found.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Updated</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var o in Model.Owners)
+                    {
+                        <tr>
+                            <td class="name">@o.FullName</td>
+                            <td>@o.Position</td>
+                            <td><span class="dot @(o.IsActive ? "good" : "bad")">@(o.IsActive ? "Shown" : "Hidden")</span></td>
+                            <td>@Format.Day(o.UpdatedAt)</td>
+                            <td>
+                                <div class="actions">
+                                    <a class="icon-btn" asp-action="Details" asp-route-id="@o.Id" title="View" aria-label="View @o.FullName"><icon name="eye" size="16" /></a>
+                                    <a class="icon-btn" asp-action="Edit" asp-route-id="@o.Id" title="Edit" aria-label="Edit @o.FullName"><icon name="pencil" size="16" /></a>
+                                    <form asp-action="Delete" asp-route-id="@o.Id" method="post" onsubmit="return confirm('Delete @o.FullName?');">
+                                        <button type="submit" class="icon-btn danger" title="Delete" aria-label="Delete @o.FullName"><icon name="trash-2" size="16" /></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="Model.Paging" />
+</div>

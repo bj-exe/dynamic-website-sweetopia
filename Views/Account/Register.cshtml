@@ -1,0 +1,85 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Sign up";
+}
+
+<section class="auth">
+    <div class="auth-card wide">
+        <div class="auth-top">
+            <img src="~/images/photos/logo.png" alt="" />
+            <h1>Create your account</h1>
+            <p>Sign up first so you can sign in and view the website.</p>
+        </div>
+
+        <form asp-action="Register" method="post" novalidate data-loading-label="Creating your account…">
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="FirstName" class="label"></label>
+                    <input asp-for="FirstName" class="input" autocomplete="given-name" maxlength="50" placeholder="e.g. Maria" />
+                    <span asp-validation-for="FirstName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="LastName" class="label"></label>
+                    <input asp-for="LastName" class="input" autocomplete="family-name" maxlength="50" placeholder="e.g. Dela Cruz" />
+                    <span asp-validation-for="LastName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Email" class="label"></label>
+                    <input asp-for="Email" class="input" autocomplete="email" maxlength="120" placeholder="e.g. maria.delacruz@gmail.com" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Phone" class="label">Mobile number <span class="label-hint">11 digits</span></label>
+                    <input asp-for="Phone" class="input" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="e.g. 0917 123 4567" />
+                    <span asp-validation-for="Phone"></span>
+                </div>
+                <div class="field full">
+                    <label asp-for="Street" class="label"></label>
+                    <input asp-for="Street" class="input" autocomplete="address-line1" maxlength="120" placeholder="e.g. Unit 5, 123 Maginhawa St., Brgy. Teachers Village" />
+                    <span asp-validation-for="Street"></span>
+                </div>
+                <div class="form-row-3 full">
+                    <div class="field">
+                        <label asp-for="City" class="label"></label>
+                        <input asp-for="City" class="input" autocomplete="address-level2" maxlength="60" placeholder="e.g. Quezon City" />
+                        <span asp-validation-for="City"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Province" class="label"></label>
+                        <input asp-for="Province" class="input" autocomplete="address-level1" maxlength="60" placeholder="e.g. Metro Manila" />
+                        <span asp-validation-for="Province"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="PostalCode" class="label"></label>
+                        <input asp-for="PostalCode" class="input" autocomplete="postal-code" inputmode="numeric" maxlength="4" placeholder="e.g. 1101" />
+                        <span asp-validation-for="PostalCode"></span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label asp-for="Password" class="label"></label>
+                    <div class="pw-wrap">
+                        <input asp-for="Password" class="input" autocomplete="new-password" placeholder="At least 6 characters" />
+                        <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="i-show"><icon name="eye" size="20" /></span><span class="i-hide"><icon name="eye-off" size="20" /></span></button>
+                    </div>
+                    <span asp-validation-for="Password"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="ConfirmPassword" class="label"></label>
+                    <div class="pw-wrap">
+                        <input asp-for="ConfirmPassword" class="input" autocomplete="new-password" placeholder="Type your password again" />
+                        <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="i-show"><icon name="eye" size="20" /></span><span class="i-hide"><icon name="eye-off" size="20" /></span></button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+        </form>
+
+        <p class="auth-alt">Already have an account? <a asp-action="Login">Sign in</a></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

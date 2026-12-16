@@ -1,0 +1,119 @@
+@using DynamicWebsite.Data
+@inject AppDbContext Db
+@{
+    bool signedIn = User.Identity?.IsAuthenticated == true;
+    var profile = signedIn ? Db.CallOne<BusinessProfile>("usp_BusinessProfile_Get") ?? new BusinessProfile() : null;
+    string brand = string.IsNullOrWhiteSpace(profile?.BusinessName) ? "Sweetopia" : profile.BusinessName;
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    string firstName = (User.Identity?.Name ?? "").Split(' ')[0];
+    int cartCount = signedIn && !isAdmin ? CartStore.Count(Context.Session) : 0;
+    string ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(string c, string a) => ctrl == c && act == a ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | @brand</title>
+    <link rel="icon" type="image/png" href="~/images/photos/favicon.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <partial name="_LoadingFeedback" />
+    <header class="nav">
+        <div class="container nav-inner">
+            <partial name="_Logo" model="brand" />
+
+            @if (signedIn)
+            {
+                <nav class="nav-links" id="nav-links" aria-label="Main">
+                    <a class="@Active("Home", "Index")" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="@Active("Home", "About")" asp-controller="Home" asp-action="About">About</a>
+                    <a class="@Active("Home", "Offerings")" asp-controller="Home" asp-action="Offerings">Products &amp; Services</a>
+                    <a class="@Active("Home", "Owners")" asp-controller="Home" asp-action="Owners">Owners</a>
+                    <a class="@Active("Home", "Contact")" asp-controller="Home" asp-action="Contact">Contact</a>
+                </nav>
+                <div class="nav-right">
+                    <div class="dropdown">
+                        <button type="button" class="dropdown-toggle" data-dropdown-toggle aria-haspopup="true">Hi, @firstName <icon name="chevron-down" size="16" /></button>
+                        <div class="dropdown-menu">
+                            <a asp-controller="Profile" asp-action="Index"><icon name="user" size="18" /> My profile</a>
+                            @if (isAdmin)
+                            {
+                                <a href="/Admin"><icon name="shield-check" size="18" /> Admin</a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Purchases" asp-action="Mine"><icon name="shopping-bag" size="18" /> My purchases</a>
+                            }
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit"><icon name="log-out" size="18" /> Sign out</button>
+                            </form>
+                        </div>
+                    </div>
+                    @if (!isAdmin)
+                    {
+                        <a class="cart-btn" asp-controller="Cart" asp-action="Index" aria-label="Cart (@cartCount)" data-cart-link>
+                            <icon name="shopping-bag" size="22" />
+                            <span class="badge" data-cart-count hidden="@(cartCount == 0)" aria-hidden="true">@cartCount</span>
+                        </a>
+                    }
+                    <button type="button" class="icon-btn nav-toggle" data-toggle-target="#nav-links" aria-label="Menu"><icon name="menu" size="20" /></button>
+                </div>
+            }
+        </div>
+    </header>
+
+    @if (TempData["Success"] != null || TempData["Error"] != null)
+    {
+        <div class="container flash-wrap"><partial name="_Flash" /></div>
+    }
+
+    <main id="main-content" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    @if (signedIn && !isAdmin)
+    {
+        <div class="cart-toast" data-cart-toast role="status" aria-atomic="true">
+            <span class="cart-toast-check"><icon name="check" size="19" /></span>
+            <span class="cart-toast-alert"><icon name="circle-alert" size="19" /></span>
+            <span data-cart-message></span>
+        </div>
+    }
+
+    @if (profile != null)
+    {
+        string phoneLink = new string((profile.Phone ?? "").Where(ch => char.IsDigit(ch) || ch == '+').ToArray());
+        <footer class="footer">
+            <svg class="wave-top" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,56 L0,32 C200,4 420,60 720,30 C1000,2 1220,52 1440,22 L1440,56 Z" fill="#FF2A85" /></svg>
+            <div class="container" data-reveal>
+                <div class="footer-grid">
+                    <div>
+                        <partial name="_Logo" model="brand" />
+                        @if (!string.IsNullOrWhiteSpace(profile.Tagline)) { <p class="tag">@profile.Tagline</p> }
+                    </div>
+                    <div class="footer-contact">
+                        @if (!string.IsNullOrWhiteSpace(profile.Address)) { <div><icon name="map-pin" size="18" /> @profile.Address</div> }
+                        @if (!string.IsNullOrWhiteSpace(profile.Phone)) { <div><icon name="phone" size="18" /> @profile.Phone</div> }
+                        @if (!string.IsNullOrWhiteSpace(profile.Email)) { <div><icon name="mail" size="18" /> @profile.Email</div> }
+                    </div>
+                    <div class="footer-icons">
+                        <a asp-controller="Home" asp-action="Offerings" aria-label="Products and services"><icon name="heart" size="18" /></a>
+                        @if (!string.IsNullOrWhiteSpace(profile.Email)) { <a href="mailto:@profile.Email" aria-label="Email us"><icon name="mail" size="18" /></a> }
+                        @if (!string.IsNullOrEmpty(phoneLink)) { <a href="tel:@phoneLink" aria-label="Call us"><icon name="phone" size="18" /></a> }
+                    </div>
+                </div>
+                <div class="footer-bottom">&copy; @DateTime.Now.Year @brand Candy Co.</div>
+            </div>
+        </footer>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

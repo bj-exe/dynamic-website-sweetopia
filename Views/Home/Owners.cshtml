@@ -1,0 +1,36 @@
+@model List<Owner>
+@{
+    ViewData["Title"] = "Owners";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="eyebrow">A little about us</div>
+        <h1 class="display">The sweet makers.</h1>
+        <p class="lead">A small team with big ideas and an even bigger sweet tooth.</p>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty"><h2>No owners yet</h2></div>
+        }
+        else
+        {
+            <div class="grid-3" style="margin-top:2rem">
+                @foreach (var o in Model)
+                {
+                    int tint = new[] { 0, 1, 4, 2, 3, 5 }[o.Id % 6];
+                    <article class="owner" id="owner-@o.Id" data-reveal>
+                        <div class="avatar-wrap">
+                            <div class="avatar t@(tint)">@Format.Initials(o.FullName)</div>
+                            <span class="spark"><partial name="_Sparkle" model="18" /></span>
+                        </div>
+                        <div class="role">@o.Position</div>
+                        <h3>@o.FullName</h3>
+                        @if (!string.IsNullOrWhiteSpace(o.Bio)) { <p>@o.Bio</p> }
+                        @if (!string.IsNullOrWhiteSpace(o.Email)) { <a class="mail-link" href="mailto:@o.Email"><icon name="mail" size="16" /> @o.Email</a> }
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>

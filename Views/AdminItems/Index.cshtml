@@ -1,0 +1,61 @@
+@model ItemListViewModel
+@{
+    ViewData["Title"] = "Products manager";
+}
+
+<div class="admin-card">
+    <div class="card-head">
+        <div>
+            <div class="eyebrow">Store management</div>
+            <h2>Products</h2>
+        </div>
+        <a class="btn btn-primary" asp-action="Create"><icon name="plus" size="18" /> Add item</a>
+    </div>
+
+    <form method="get" class="toolbar">
+        <div class="search">
+            <icon name="search" size="18" />
+            <input name="q" value="@Model.Q" class="input" placeholder="Search products..." aria-label="Search products" />
+        </div>
+        <select name="status" class="select" aria-label="Filter by status" onchange="this.form.requestSubmit()">
+            <option value="">All status</option>
+            <option value="Shown" selected="@(Model.Status == "Shown")">Shown</option>
+            <option value="Hidden" selected="@(Model.Status == "Hidden")">Hidden</option>
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="muted" style="padding:1.5rem 0">No items found.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Price</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr>
+                            <td><div style="display:flex;align-items:center;gap:.7rem"><span class="thumb t@(Format.Tint(i.Id))"><img src="@ItemImages.Url(i.ImageKey)" alt="" /></span><span class="name">@i.Name</span></div></td>
+                            <td>@(string.IsNullOrWhiteSpace(i.Category) || i.Category == i.Type ? i.Type : i.Category + " \u00B7 " + i.Type)</td>
+                            <td><span class="dot @(i.IsActive ? "good" : "bad")">@(i.IsActive ? "Shown" : "Hidden")</span></td>
+                            <td>@(i.Type == ItemTypes.Equipment ? "\u2014" : Format.Peso(i.Price))</td>
+                            <td>
+                                <div class="actions">
+                                    <a class="icon-btn" asp-action="Details" asp-route-id="@i.Id" title="View" aria-label="View @i.Name"><icon name="eye" size="16" /></a>
+                                    <a class="icon-btn" asp-action="Edit" asp-route-id="@i.Id" title="Edit" aria-label="Edit @i.Name"><icon name="pencil" size="16" /></a>
+                                    <form asp-action="Delete" asp-route-id="@i.Id" method="post" onsubmit="return confirm('Delete @i.Name?');">
+                                        <button type="submit" class="icon-btn danger" title="Delete" aria-label="Delete @i.Name"><icon name="trash-2" size="16" /></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="Model.Paging" />
+</div>

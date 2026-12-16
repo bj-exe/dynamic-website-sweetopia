@@ -1,0 +1,67 @@
+@model UserListViewModel
+@{
+    ViewData["Title"] = "Users manager";
+}
+
+<div class="admin-card">
+    <div class="card-head">
+        <div>
+            <div class="eyebrow">Store management</div>
+            <h2>Users</h2>
+        </div>
+    </div>
+
+    <div class="note"><icon name="eye" size="18" /> You can view users, tag them as inactive, or remove them. Only users can change their own information.</div>
+
+    <form method="get" class="toolbar">
+        <div class="search">
+            <icon name="search" size="18" />
+            <input name="q" value="@Model.Q" class="input" placeholder="Search users..." aria-label="Search users" />
+        </div>
+        <select name="status" class="select" aria-label="Filter by status" onchange="this.form.requestSubmit()">
+            <option value="">All status</option>
+            <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+            <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+        </select>
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+
+    @if (Model.Users.Count == 0)
+    {
+        <p class="muted" style="padding:1.5rem 0">No users found.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th><th>Last sign-in</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.Users)
+                    {
+                        bool active = u.Status == UserStatus.Active;
+                        <tr>
+                            <td class="name">@u.FullName</td>
+                            <td>@u.Email</td>
+                            <td><span class="dot @(active ? "good" : "bad")">@u.Status</span></td>
+                            <td>@Format.Day(u.CreatedAt)</td>
+                            <td>@(u.LastLoginAt.HasValue ? Format.Day(u.LastLoginAt.Value) : "Never")</td>
+                            <td>
+                                <div class="actions">
+                                    <a class="icon-btn" asp-action="Details" asp-route-id="@u.Id" title="View" aria-label="View @u.FullName"><icon name="eye" size="16" /></a>
+                                    <form asp-action="SetStatus" asp-route-id="@u.Id" method="post">
+                                        <input type="hidden" name="status" value="@(active ? "Inactive" : "Active")" />
+                                        <button type="submit" class="icon-btn" title="@(active ? "Tag as inactive" : "Tag as active")" aria-label="Tag @u.FullName as @(active ? "inactive" : "active")"><icon name="@(active ? "user-x" : "user-check")" size="16" /></button>
+                                    </form>
+                                    <form asp-action="Remove" asp-route-id="@u.Id" method="post" onsubmit="return confirm('Remove @u.FullName permanently?');">
+                                        <button type="submit" class="icon-btn danger" title="Remove" aria-label="Remove @u.FullName"><icon name="trash-2" size="16" /></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <partial name="_Pager" model="Model.Paging" />
+</div>

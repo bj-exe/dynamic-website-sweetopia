@@ -1,0 +1,72 @@
+@using DynamicWebsite.Data
+@inject AppDbContext Db
+@{
+    var profile = Db.CallOne<BusinessProfile>("usp_BusinessProfile_Get") ?? new BusinessProfile();
+    string brand = string.IsNullOrWhiteSpace(profile.BusinessName) ? "Sweetopia" : profile.BusinessName;
+    string ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string c) => ctrl == c ? "active" : "";
+    string heading = (ViewData["Heading"] ?? ViewData["Title"])?.ToString() ?? "";
+    string fullName = User.Identity?.Name ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | @brand admin</title>
+    <link rel="icon" type="image/png" href="~/images/photos/favicon.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <partial name="_LoadingFeedback" />
+    <div class="admin">
+        <aside class="side" id="admin-side">
+            <partial name="_Logo" model="brand" />
+            <div class="side-label">WORKSPACE</div>
+            <nav aria-label="Admin">
+                <a class="@Active("AdminDashboard")" href="/Admin"><icon name="chart-column" size="20" /> Overview</a>
+                <a class="@Active("AdminUsers")" href="/Admin/Users"><icon name="users" size="20" /> Users</a>
+                <a class="@Active("AdminItems")" href="/Admin/Items"><icon name="package" size="20" /> Products</a>
+                <a class="@Active("AdminContent")" href="/Admin/Content"><icon name="pencil" size="20" /> Content</a>
+                <a class="@Active("AdminOwners")" href="/Admin/Owners"><icon name="user" size="20" /> Owners</a>
+            </nav>
+            <div class="side-foot">
+                <a asp-controller="Home" asp-action="Index"><icon name="store" size="20" /> View store</a>
+                <div class="dropdown dropup">
+                    <button type="button" class="chip" data-dropdown-toggle aria-haspopup="true">
+                        <span class="chip-av">@Format.Initials(fullName)</span>
+                        <span class="chip-text"><strong>@fullName</strong><small>Administrator</small></span>
+                        <icon name="chevron-down" size="16" />
+                    </button>
+                    <div class="dropdown-menu">
+                        <a asp-controller="Profile" asp-action="Index"><icon name="user" size="18" /> My profile</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit"><icon name="log-out" size="18" /> Sign out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main" id="main-content" tabindex="-1">
+            <div class="topbar">
+                <div style="display:flex;align-items:flex-start;gap:.75rem">
+                    <button type="button" class="icon-btn admin-menu-btn" data-toggle-target="#admin-side" aria-label="Menu"><icon name="menu" size="20" /></button>
+                    <div>
+                        @if (ViewData["Eyebrow"] != null) { <div class="eyebrow">@ViewData["Eyebrow"]</div> }
+                        <h1>@heading @if (ViewData["HeadingIcon"] != null) { <icon name="@ViewData["HeadingIcon"]!.ToString()" size="28" /> }</h1>
+                    </div>
+                </div>
+            </div>
+
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

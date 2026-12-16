@@ -1,0 +1,27 @@
+@model PageInfo
+@{
+    string Link(int page)
+    {
+        var query = Context.Request.Query
+            .Where(kv => kv.Key != "page" && !string.IsNullOrEmpty(kv.Value))
+            .Select(kv => Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(kv.Value.ToString()))
+            .ToList();
+        query.Add("page=" + page);
+        return Context.Request.Path + "?" + string.Join("&", query);
+    }
+}
+<div class="pager">
+    <span>Showing @Model.Showing of @Model.Total @(Model.Total == 1 ? "entry" : "entries")</span>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Pages">
+            <a href="@Link(Math.Max(1, Model.Page - 1))" class="@(Model.Page == 1 ? "off" : "")" aria-label="Previous page"><icon name="arrow-left" size="16" /></a>
+            @for (int p = 1; p <= Model.TotalPages; p++)
+            {
+                if (p == Model.Page) { <span class="cur">@p</span> }
+                else { <a href="@Link(p)">@p</a> }
+            }
+            <a href="@Link(Math.Min(Model.TotalPages, Model.Page + 1))" class="@(Model.Page == Model.TotalPages ? "off" : "")" aria-label="Next page"><icon name="arrow-right" size="16" /></a>
+        </nav>
+    }
+</div>

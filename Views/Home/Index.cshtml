@@ -1,0 +1,82 @@
+@model BusinessProfile
+@{
+    ViewData["Title"] = "Home";
+    var latest = (List<Item>)ViewBag.Latest;
+    int customers = (int)ViewBag.CustomerCount;
+    string heroTitle = Model.HeroTitle ?? "";
+    int cut = heroTitle.LastIndexOf(' ');
+    string lead = cut > 0 ? heroTitle.Substring(0, cut) : "";
+    string lastWord = cut > 0 ? heroTitle.Substring(cut + 1) : heroTitle;
+}
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.HeroBadge))
+            {
+                <div class="hero-badge">@Model.HeroBadge</div>
+            }
+            <h1>@lead <span class="nowrap">@lastWord@if (!string.IsNullOrWhiteSpace(Model.HeroAccent)) { <text> </text><span class="accent">@Model.HeroAccent</span> }</span></h1>
+            <p class="hero-text">@Model.HeroText</p>
+            <div class="hero-actions">
+                <a class="btn btn-white" asp-action="Offerings">Shop the sweetness <icon name="arrow-right" size="18" /></a>
+                <a class="btn btn-ghost" asp-action="About">Our story</a>
+            </div>
+            <div class="proof">
+                <div class="proof-avatars">
+                    <span><img src="~/images/photos/lollipop.jpg" alt="" /></span>
+                    <span><img src="~/images/photos/gummy-bear.jpg" alt="" /></span>
+                    <span><img src="~/images/photos/cotton-candy.jpg" alt="" /></span>
+                </div>
+                <span><strong>@customers.ToString("N0")</strong> happy sweet @(customers == 1 ? "tooth" : "tooths")</span>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true" data-reveal>
+            <img class="p1" src="~/images/photos/landing-1.jpg" alt="" />
+            <img class="p2" src="~/images/photos/hero-1.jpg" alt="" />
+            <img class="p3" src="~/images/photos/hero-2.jpg" alt="" />
+            <span class="float-label one">Happiness, handmade</span>
+            <span class="spark" style="right:-12px;top:-14px"><partial name="_Sparkle" model="30" /></span>
+            <span class="spark" style="left:-16px;top:34%"><partial name="_Sparkle" model="18" /></span>
+        </div>
+    </div>
+    <partial name="_Wave" model='"#FFF8F8"' />
+</section>
+
+<section class="section">
+    <div class="container">
+        <div data-reveal>
+            <div class="eyebrow">A little about us</div>
+            <h2 class="display">@Model.AboutTitle</h2>
+            <p class="lead">@Model.AboutIntro</p>
+        </div>
+        <partial name="_AboutBody" model="Model" />
+    </div>
+</section>
+
+<section class="latest">
+    <div class="container">
+        <div data-reveal>
+            <div class="eyebrow">New &amp; delicious</div>
+            <h2>Latest from our candy kitchen</h2>
+            <p class="lead">Fresh favorites, handmade for big smiles.</p>
+        </div>
+        <div class="grid-4">
+            @foreach (var item in latest)
+            {
+                <partial name="_ProductCard" model="item" />
+            }
+        </div>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.Quote))
+{
+    <section class="quote-band">
+        <div class="container" data-reveal>
+            <div><partial name="_Sparkle" model="14" /><partial name="_Sparkle" model="10" /><partial name="_Sparkle" model="14" /></div>
+            <blockquote>&ldquo;@Model.Quote&rdquo;</blockquote>
+            <cite>@Model.QuoteCaption</cite>
+        </div>
+    </section>
+}

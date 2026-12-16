@@ -1,0 +1,13 @@
+@model BusinessProfile
+@{
+    ViewData["Title"] = "About";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="eyebrow">A little about us</div>
+        <h1 class="display">@Model.AboutTitle</h1>
+        <p class="lead">@Model.AboutIntro</p>
+        <partial name="_AboutBody" model="Model" />
+    </div>
+</section>

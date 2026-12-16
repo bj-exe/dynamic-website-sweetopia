@@ -1,0 +1,110 @@
+@model AboutContentViewModel
+@{
+    ViewData["Title"] = "Edit about the business";
+}
+
+<a class="back" href="/Admin/Content"><icon name="arrow-left" size="16" /> Back to content</a>
+
+<div class="admin-card" style="max-width:900px">
+    <div class="card-head"><div><div class="eyebrow">Brand details</div><h2>About the business</h2></div></div>
+
+    <form asp-action="EditAbout" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+        <h3 style="font-size:1.4rem;margin-bottom:.8rem">Home page</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="BusinessName" class="label"></label>
+                <input asp-for="BusinessName" class="input" />
+                <span asp-validation-for="BusinessName"></span>
+            </div>
+            <div class="field">
+                <label asp-for="HeroBadge" class="label"></label>
+                <input asp-for="HeroBadge" class="input" />
+                <span asp-validation-for="HeroBadge"></span>
+            </div>
+            <div class="field">
+                <label asp-for="HeroTitle" class="label"></label>
+                <input asp-for="HeroTitle" class="input" />
+                <span asp-validation-for="HeroTitle"></span>
+            </div>
+            <div class="field">
+                <label asp-for="HeroAccent" class="label"></label>
+                <input asp-for="HeroAccent" class="input" />
+                <span asp-validation-for="HeroAccent"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="HeroText" class="label"></label>
+                <textarea asp-for="HeroText" class="textarea" rows="2"></textarea>
+                <span asp-validation-for="HeroText"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="Tagline" class="label"></label>
+                <input asp-for="Tagline" class="input" />
+                <span asp-validation-for="Tagline"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Quote" class="label"></label>
+                <input asp-for="Quote" class="input" />
+                <span asp-validation-for="Quote"></span>
+            </div>
+            <div class="field">
+                <label asp-for="QuoteCaption" class="label"></label>
+                <input asp-for="QuoteCaption" class="input" />
+                <span asp-validation-for="QuoteCaption"></span>
+            </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0 1.2rem" />
+        <h3 style="font-size:1.4rem;margin-bottom:.8rem">About page</h3>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="AboutTitle" class="label"></label>
+                <input asp-for="AboutTitle" class="input" />
+                <span asp-validation-for="AboutTitle"></span>
+            </div>
+            <div class="field">
+                <label asp-for="AboutHeading" class="label"></label>
+                <input asp-for="AboutHeading" class="input" />
+                <span asp-validation-for="AboutHeading"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="AboutIntro" class="label"></label>
+                <textarea asp-for="AboutIntro" class="textarea" rows="2"></textarea>
+                <span asp-validation-for="AboutIntro"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="About" class="label"></label>
+                <textarea asp-for="About" class="textarea" rows="6"></textarea>
+                <span asp-validation-for="About"></span>
+            </div>
+            <div class="field">
+                <label asp-for="MissionTitle" class="label"></label>
+                <input asp-for="MissionTitle" class="input" />
+                <span asp-validation-for="MissionTitle"></span>
+            </div>
+            <div class="field">
+                <label asp-for="VisionTitle" class="label"></label>
+                <input asp-for="VisionTitle" class="input" />
+                <span asp-validation-for="VisionTitle"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Mission" class="label"></label>
+                <textarea asp-for="Mission" class="textarea" rows="3"></textarea>
+                <span asp-validation-for="Mission"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Vision" class="label"></label>
+                <textarea asp-for="Vision" class="textarea" rows="3"></textarea>
+                <span asp-validation-for="Vision"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline" href="/Admin/Content">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

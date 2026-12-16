@@ -1,0 +1,40 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="auth">
+    <div class="auth-card">
+        <div class="auth-top">
+            <img src="~/images/photos/logo.png" alt="" />
+            <h1>Welcome back</h1>
+            <p>Sign in to view the website.</p>
+        </div>
+
+        <form asp-action="Login" method="post" novalidate data-loading-label="Signing in…">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+            <div class="field">
+                <label asp-for="Email" class="label"></label>
+                <input asp-for="Email" class="input" autocomplete="username" placeholder="you@example.com" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password" class="label"></label>
+                <div class="pw-wrap">
+                    <input asp-for="Password" class="input" autocomplete="current-password" />
+                    <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password" aria-pressed="false"><span class="i-show"><icon name="eye" size="20" /></span><span class="i-hide"><icon name="eye-off" size="20" /></span></button>
+                </div>
+                <span asp-validation-for="Password"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+
+        <p class="auth-alt">New here? <a asp-action="Register">Create an account</a></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

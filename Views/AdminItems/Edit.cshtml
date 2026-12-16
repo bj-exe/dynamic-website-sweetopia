@@ -1,0 +1,79 @@
+@model Item
+@{
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add item" : "Edit item";
+}
+
+<a class="back" href="/Admin/Items"><icon name="arrow-left" size="16" /> Back to products</a>
+
+<div class="admin-card" style="max-width:860px">
+    <div class="card-head"><div><div class="eyebrow">Store management</div><h2>@(isNew ? "New item" : "Edit " + Model.Name)</h2></div></div>
+    <p class="muted" style="margin-top:-.4rem">Choose <strong>Product</strong> for things you sell, <strong>Service</strong> for work you do (for example web development), or <strong>Equipment</strong> for what the business owns.</p>
+
+    <form asp-action="Save" method="post" enctype="multipart/form-data" novalidate data-loading-label="Saving item…">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Name" class="label"></label>
+                <input asp-for="Name" class="input" />
+                <span asp-validation-for="Name"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Type" class="label"></label>
+                <select asp-for="Type" asp-items="@(new SelectList(ItemTypes.All, Model.Type))" class="select"></select>
+                <span asp-validation-for="Type"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Category" class="label"></label>
+                <input asp-for="Category" class="input" placeholder="e.g. Lollipops" />
+                <span asp-validation-for="Category"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Price" class="label"></label>
+                <input asp-for="Price" class="input" type="number" step="0.01" min="0" />
+                <span asp-validation-for="Price"></span>
+                <div class="hint">Not used for equipment.</div>
+            </div>
+            <div class="field">
+                <label asp-for="Unit" class="label"></label>
+                <input asp-for="Unit" class="input" placeholder="each, box, event..." />
+                <span asp-validation-for="Unit"></span>
+            </div>
+            <div class="field" style="align-self:end">
+                <label class="check"><input asp-for="IsActive" type="checkbox" /> Show on the website</label>
+            </div>
+            <div class="field full">
+                <label asp-for="Description" class="label"></label>
+                <textarea asp-for="Description" class="textarea" rows="3"></textarea>
+                <span asp-validation-for="Description"></span>
+            </div>
+            <div class="field full">
+                <label class="label" for="picture">Picture</label>
+                <div class="upload">
+                    <img id="picture-preview" src="@ItemImages.Url(Model.ImageKey)" alt="Current picture" />
+                    <div>
+                        <input id="picture" name="picture" type="file" class="input" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="#picture-preview" />
+                        <p class="hint">JPG, PNG, WEBP or GIF, up to 5 MB. @(isNew ? "If you skip this, the Sweetopia logo is shown." : "Leave empty to keep the current picture.")</p>
+                        @if (!isNew && !string.IsNullOrEmpty(Model.ImageKey))
+                        {
+                            <label class="check"><input type="checkbox" name="removePicture" value="true" /> Remove the current picture</label>
+                        }
+                        @if (ViewData.ModelState["Picture"]?.Errors.Count > 0)
+                        {
+                            <span class="field-validation-error">@ViewData.ModelState["Picture"]!.Errors[0].ErrorMessage</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save item</button>
+        <a class="btn btn-outline" href="/Admin/Items">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

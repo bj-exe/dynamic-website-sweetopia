@@ -1,0 +1,52 @@
+@model ContactContentViewModel
+@{
+    ViewData["Title"] = "Edit contact information";
+}
+
+<a class="back" href="/Admin/Content"><icon name="arrow-left" size="16" /> Back to content</a>
+
+<div class="admin-card" style="max-width:820px">
+    <div class="card-head"><div><div class="eyebrow">Store details</div><h2>Contact information</h2></div></div>
+
+    <form asp-action="EditContact" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-error"></div>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="ContactTitle" class="label"></label>
+                <input asp-for="ContactTitle" class="input" />
+                <span asp-validation-for="ContactTitle"></span>
+            </div>
+            <div class="field">
+                <label asp-for="ContactIntro" class="label"></label>
+                <input asp-for="ContactIntro" class="input" />
+                <span asp-validation-for="ContactIntro"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="Address" class="label"></label>
+                <input asp-for="Address" class="input" />
+                <span asp-validation-for="Address"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Phone" class="label"></label>
+                <input asp-for="Phone" class="input" />
+                <span asp-validation-for="Phone"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Email" class="label"></label>
+                <input asp-for="Email" class="input" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="field full">
+                <label asp-for="OpeningHours" class="label"></label>
+                <textarea asp-for="OpeningHours" class="textarea" rows="3"></textarea>
+                <span asp-validation-for="OpeningHours"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline" href="/Admin/Content">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

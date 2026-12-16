@@ -1,0 +1,28 @@
+@model Item
+@{
+    ViewData["Title"] = "Item details";
+}
+
+<a class="back" href="/Admin/Items"><icon name="arrow-left" size="16" /> Back to products</a>
+
+<div class="detail-grid">
+    <div class="admin-card" style="margin:0">
+        <div class="detail-art t@(Format.Tint(Model.Id))"><img src="@ItemImages.Url(Model.ImageKey)" alt="@Model.Name" /></div>
+        <div class="kv"><div class="k">Name</div><div>@Model.Name</div></div>
+        <div class="kv"><div class="k">Type</div><div>@Model.Type</div></div>
+        <div class="kv"><div class="k">Category</div><div>@(string.IsNullOrWhiteSpace(Model.Category) ? "None" : Model.Category)</div></div>
+        <div class="kv"><div class="k">Price</div><div>@(Model.Type == ItemTypes.Equipment ? "Ask for pricing" : Format.Peso(Model.Price) + " / " + Model.Unit)</div></div>
+        <div class="kv"><div class="k">Description</div><div>@Model.Description</div></div>
+        <div class="kv"><div class="k">Status</div><div><span class="dot @(Model.IsActive ? "good" : "bad")">@(Model.IsActive ? "Shown on the website" : "Hidden")</span></div></div>
+        <div class="kv"><div class="k">Last updated</div><div>@Format.When(Model.UpdatedAt)</div></div>
+    </div>
+    <div class="admin-card" style="margin:0;align-self:start">
+        <div class="eyebrow">Actions</div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@Model.Id"><icon name="pencil" size="16" /> Edit</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" style="margin:0" onsubmit="return confirm('Delete @Model.Name?');">
+                <button type="submit" class="btn btn-danger btn-sm"><icon name="trash-2" size="16" /> Delete</button>
+            </form>
+        </div>
+    </div>
+</div>

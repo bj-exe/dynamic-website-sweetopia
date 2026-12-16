@@ -1,0 +1,368 @@
+@model StatsViewModel
+@{
+    int hour = DateTime.Now.Hour;
+    string greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    string firstName = (User.Identity?.Name ?? "").Split(' ')[0];
+    ViewData["Title"] = "Overview";
+    ViewData["Heading"] = greeting + ", " + firstName;
+    ViewData["HeadingIcon"] = hour < 18 ? "sun" : "moon";
+
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
+    string PresetClass(string p) => Model.Preset == p ? "active" : "";
+    var json = System.Text.Json.JsonSerializer.Serialize(
+        new { days = Model.Days, byType = Model.ByType, failed = Model.FailedSignIns, signIns = Model.TotalSignIns },
+        new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
+    int maxUnits = Math.Max(1, Model.TopItems.Count == 0 ? 1 : Model.TopItems.Max(t => t.Units));
+}
+
+<form method="get" class="filters" aria-label="Date filter">
+    <div class="presets" role="group" aria-label="Quick ranges">
+        <a class="preset @PresetClass("7")" href="/Admin?preset=7">Last 7 days</a>
+        <a class="preset @PresetClass("30")" href="/Admin?preset=30">Last 30 days</a>
+        <a class="preset @PresetClass("90")" href="/Admin?preset=90">Last 90 days</a>
+        <a class="preset @PresetClass("all")" href="/Admin?preset=all">All time</a>
+    </div>
+    <div class="custom-range">
+        <input type="hidden" name="preset" value="custom" />
+        <label>From <input type="date" name="from" class="input" value="@Model.From.ToString("yyyy-MM-dd")" max="@today" /></label>
+        <label>To <input type="date" name="to" class="input" value="@Model.To.ToString("yyyy-MM-dd")" max="@today" /></label>
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </div>
+    <div class="range-note">Showing <strong>@Model.RangeLabel</strong> (@Model.Days.Count @(Model.Days.Count == 1 ? "day" : "days"))</div>
+</form>
+
+<div class="stats">
+    <div class="stat"><div class="k">Sign-ups</div><div class="v">@Model.TotalSignUps.ToString("N0")</div><div class="s">@Model.SignUpsToday today</div></div>
+    <div class="stat"><div class="k">Sign-ins</div><div class="v">@Model.TotalSignIns.ToString("N0")</div><div class="s">@Model.SignInsToday today</div></div>
+    <div class="stat"><div class="k">Failed sign-ins</div><div class="v">@Model.FailedSignIns.ToString("N0")</div><div class="s" style="color:var(--muted)">wrong email or password</div></div>
+    <div class="stat"><div class="k">Active users</div><div class="v">@Model.ActiveUsers.ToString("N0") <small>/ @Model.InactiveUsers inactive</small></div><div class="s">@Model.TotalUsers total users</div></div>
+</div>
+
+<div class="dash-grid">
+    <div class="admin-card">
+        <div class="eyebrow">Activity</div>
+        <h2 style="font-size:1.8rem">Sign-ups and sign-ins</h2>
+        <div class="legend" id="line-legend">
+            <button type="button" class="lg on" data-series="signUps"><i style="background:#FF2A85"></i>Sign-ups</button>
+            <button type="button" class="lg on" data-series="signIns"><i style="background:#8196F0"></i>Sign-ins</button>
+            <button type="button" class="lg on" data-series="failed"><i style="background:#F59E0B"></i>Failed</button>
+        </div>
+        <div class="chart-box" id="line-chart" role="img" aria-label="Line chart of sign-ups, sign-ins and failed sign-ins per day. Click a day to see its details."></div>
+        <div class="mini-stats">
+            <div><div class="k">Services</div><div class="v">@Model.ServiceCount</div></div>
+            <div><div class="k">Products</div><div class="v">@Model.ProductCount</div></div>
+            <div><div class="k">Equipment</div><div class="v">@Model.EquipmentCount</div></div>
+            <div><div class="k">Hidden</div><div class="v">@Model.HiddenCount</div></div>
+        </div>
+    </div>
+
+    <div class="admin-card" style="background:linear-gradient(180deg,#fff,#FFF3F8)">
+        <div class="eyebrow">Purchases</div>
+        <h2 style="font-size:1.8rem">Sweet success</h2>
+        <div style="margin-top:.8rem">
+            <div class="kv-row"><span>Purchase entries</span><b>@Model.PurchaseEntries.ToString("N0")</b></div>
+            <div class="kv-row"><span>Units bought</span><b>@Model.UnitsSold.ToString("N0")</b></div>
+            <div class="kv-row"><span>Total amount</span><b style="color:var(--rose)">@Format.Peso(Model.Revenue)</b></div>
+        </div>
+        <div class="chart-box short" id="bar-chart" role="img" aria-label="Bar chart of purchase amount per day. Click a day to see its details."></div>
+    </div>
+</div>
+
+<div class="admin-card day-panel" id="day-panel" aria-live="polite">
+    <div class="eyebrow">Day details</div>
+    <div id="day-body"><p class="muted" style="margin:.3rem 0 0">Click a day on the line chart or the bars to see what happened that day.</p></div>
+</div>
+
+<div class="dash-grid" style="grid-template-columns:1fr 1fr;margin-top:1.2rem">
+    <div class="admin-card">
+        <div class="eyebrow">Sales mix</div>
+        <div class="card-row">
+            <h2 style="font-size:1.8rem;margin:0">Sales by type</h2>
+            <div class="seg" id="pie-metric" role="group" aria-label="Pie metric">
+                <button type="button" class="on" data-metric="revenue">Amount</button>
+                <button type="button" data-metric="units">Units</button>
+            </div>
+        </div>
+        <div class="donut-wrap">
+            <div class="donut" id="type-donut" role="img" aria-label="Pie chart of sales by item type"></div>
+            <div class="donut-legend" id="type-legend"></div>
+        </div>
+    </div>
+    <div class="admin-card">
+        <div class="eyebrow">Security</div>
+        <h2 style="font-size:1.8rem;margin:0">Sign-in outcomes</h2>
+        <div class="donut-wrap">
+            <div class="donut" id="signin-donut" role="img" aria-label="Pie chart of successful and failed sign-ins"></div>
+            <div class="donut-legend" id="signin-legend"></div>
+        </div>
+    </div>
+</div>
+
+<div class="dash-grid" style="grid-template-columns:1fr 1fr">
+    <div class="admin-card">
+        <div class="eyebrow">Top performers</div>
+        <h2 style="font-size:1.8rem;margin-bottom:.6rem">Items bought</h2>
+        @if (Model.TopItems.Count == 0) { <p class="muted">No purchases yet.</p> }
+        @foreach (var t in Model.TopItems)
+        {
+            <div class="list-item">
+                <span class="thumb t@(Format.Tint(t.Name.Length))"><img src="@ItemImages.Url(t.ImageKey)" alt="" /></span>
+                <div class="grow">
+                    <strong>@t.Name</strong>
+                    <small>@t.Units @(t.Units == 1 ? "unit" : "units") sold</small>
+                    <div class="bar-line"><span style="width:@(t.Units * 100 / maxUnits)%"></span></div>
+                </div>
+                <span class="amount">@Format.Peso(t.Revenue)</span>
+            </div>
+        }
+    </div>
+
+    <div class="admin-card">
+        <div class="eyebrow">Fresh off the press</div>
+        <h2 style="font-size:1.8rem;margin-bottom:.6rem">Recent purchases</h2>
+        @if (Model.RecentPurchases.Count == 0) { <p class="muted">No purchases yet.</p> }
+        @foreach (var r in Model.RecentPurchases)
+        {
+            <div class="list-item">
+                <span class="thumb t@(Format.Tint(r.ItemName.Length))"><img src="@ItemImages.Url(r.ImageKey)" alt="" /></span>
+                <div class="grow">
+                    <strong>@r.Buyer</strong>
+                    <small>@r.ItemName &middot; Qty @r.Quantity</small>
+                </div>
+                <span class="amount">@Format.Peso(r.Total)</span>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    var DATA = @Html.Raw(json);
+    var days = DATA.days;
+    var COLORS = { signUps: "#FF2A85", signIns: "#8196F0", failed: "#F59E0B" };
+    var NAMES = { signUps: "Sign-ups", signIns: "Sign-ins", failed: "Failed sign-ins" };
+    var visible = { signUps: true, signIns: true, failed: true };
+    var selected = -1;
+    var NS = "http://www.w3.org/2000/svg";
+
+    function peso(n) { return "\u20B1" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+    function el(tag, attrs, text) {
+        var e = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+        if (text != null) e.textContent = text;
+        return e;
+    }
+    function svg(tag, attrs, text) {
+        var e = document.createElementNS(NS, tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+        if (text != null) e.textContent = text;
+        return e;
+    }
+    function niceMax(v) {
+        if (v <= 4) return 4;
+        var p = Math.pow(10, Math.floor(Math.log10(v)));
+        var f = v / p;
+        var n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+        return n * p;
+    }
+    function shortLabel(d) { return d.label.split(" ").slice(1).join(" "); }
+
+    var tip = el("div", { "class": "chart-tip" });
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    function showTip(evt, lines) {
+        tip.replaceChildren();
+        lines.forEach(function (l, i) {
+            tip.appendChild(el("div", i === 0 ? { "class": "t-title" } : null, l));
+        });
+        tip.hidden = false;
+        var x = evt.clientX + 14, y = evt.clientY + 14;
+        var w = tip.offsetWidth, h = tip.offsetHeight;
+        if (x + w > window.innerWidth - 8) x = evt.clientX - w - 14;
+        if (y + h > window.innerHeight - 8) y = evt.clientY - h - 14;
+        tip.style.left = x + "px"; tip.style.top = y + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+
+    function select(i) {
+        selected = (selected === i) ? -1 : i;
+        drawLine(); drawBars(); drawDay();
+        if (selected >= 0) document.getElementById("day-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function drawLine() {
+        var box = document.getElementById("line-chart");
+        box.replaceChildren();
+        var W = 640, H = 250, L = 34, R = 12, T = 12, B = 30;
+        var maxV = 1;
+        days.forEach(function (d) { Object.keys(visible).forEach(function (k) { if (visible[k]) maxV = Math.max(maxV, d[k]); }); });
+        var top = niceMax(maxV);
+        var s = svg("svg", { viewBox: "0 0 " + W + " " + H, "class": "chart-svg", preserveAspectRatio: "xMidYMid meet" });
+        var n = days.length;
+        function X(i) { return n === 1 ? (L + (W - L - R) / 2) : L + i * (W - L - R) / (n - 1); }
+        function Y(v) { return T + (H - T - B) * (1 - v / top); }
+
+        for (var g = 0; g <= 4; g++) {
+            var gv = top * g / 4, gy = Y(gv);
+            s.appendChild(svg("line", { x1: L, x2: W - R, y1: gy, y2: gy, "class": "grid" }));
+            s.appendChild(svg("text", { x: L - 6, y: gy + 4, "text-anchor": "end", "class": "axis" }, Math.round(gv * 10) / 10));
+        }
+        var step = Math.max(1, Math.ceil(n / 8));
+        days.forEach(function (d, i) {
+            if (i % step === 0 || i === n - 1) s.appendChild(svg("text", { x: X(i), y: H - 8, "text-anchor": "middle", "class": "axis" }, n > 10 ? shortLabel(d) : d.label.split(" ")[0]));
+        });
+        if (selected >= 0) s.appendChild(svg("line", { x1: X(selected), x2: X(selected), y1: T, y2: H - B, "class": "sel-line" }));
+
+        Object.keys(visible).forEach(function (k) {
+            if (!visible[k]) return;
+            var pts = days.map(function (d, i) { return X(i) + "," + Y(d[k]); }).join(" ");
+            if (n > 1) s.appendChild(svg("polyline", { points: pts, fill: "none", stroke: COLORS[k], "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+            days.forEach(function (d, i) {
+                if (n <= 45 || i === selected) s.appendChild(svg("circle", { cx: X(i), cy: Y(d[k]), r: i === selected ? 6 : 3.5, fill: "#fff", stroke: COLORS[k], "stroke-width": 2.5 }));
+            });
+        });
+
+        var bw = n === 1 ? (W - L - R) : (W - L - R) / (n - 1);
+        days.forEach(function (d, i) {
+            var r = svg("rect", { x: X(i) - bw / 2, y: T, width: bw, height: H - T - B, fill: "transparent", "class": "hit", tabindex: 0, role: "button", "aria-label": d.label + ": " + d.signUps + " sign-ups, " + d.signIns + " sign-ins, " + d.failed + " failed" });
+            r.addEventListener("mousemove", function (e) { showTip(e, [d.label, "Sign-ups: " + d.signUps, "Sign-ins: " + d.signIns, "Failed: " + d.failed]); });
+            r.addEventListener("mouseleave", hideTip);
+            r.addEventListener("click", function () { select(i); });
+            r.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i); } });
+            s.appendChild(r);
+        });
+        box.appendChild(s);
+    }
+
+    function drawBars() {
+        var box = document.getElementById("bar-chart");
+        box.replaceChildren();
+        var W = 420, H = 190, L = 6, R = 6, T = 8, B = 26;
+        var maxV = Math.max.apply(null, days.map(function (d) { return d.amount; }).concat([1]));
+        var n = days.length, slot = (W - L - R) / n, bw = Math.max(2, Math.min(34, slot * 0.7));
+        var s = svg("svg", { viewBox: "0 0 " + W + " " + H, "class": "chart-svg", preserveAspectRatio: "xMidYMid meet" });
+        s.appendChild(svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, "class": "grid" }));
+        var step = Math.max(1, Math.ceil(n / 7));
+        days.forEach(function (d, i) {
+            var h = d.amount === 0 ? 2 : Math.max(4, (H - T - B) * d.amount / maxV);
+            var x = L + i * slot + (slot - bw) / 2, y = H - B - h;
+            var isSel = i === selected;
+            var rect = svg("rect", { x: x, y: y, width: bw, height: h, rx: Math.min(6, bw / 2), fill: isSel ? "#C21B67" : (d.amount === 0 ? "#F3D6E2" : "#FF5C9E"), "class": "bar-hit", tabindex: 0, role: "button", "aria-label": d.label + ": " + peso(d.amount) });
+            rect.addEventListener("mousemove", function (e) { showTip(e, [d.label, peso(d.amount), d.units + (d.units === 1 ? " unit" : " units")]); });
+            rect.addEventListener("mouseleave", hideTip);
+            rect.addEventListener("click", function () { select(i); });
+            rect.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i); } });
+            s.appendChild(rect);
+            if (i % step === 0 || i === n - 1) s.appendChild(svg("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle", "class": "axis" }, n > 10 ? shortLabel(d) : d.label.split(" ")[0]));
+        });
+        box.appendChild(s);
+    }
+
+    function drawDay() {
+        var body = document.getElementById("day-body");
+        body.replaceChildren();
+        if (selected < 0) {
+            body.appendChild(el("p", { "class": "muted", style: "margin:.3rem 0 0" }, "Click a day on the line chart or the bars to see what happened that day."));
+            return;
+        }
+        var d = days[selected];
+        body.appendChild(el("h2", { style: "font-size:1.7rem;margin:.1rem 0 .8rem" }, d.label));
+        var grid = el("div", { "class": "day-stats" });
+        [["Sign-ups", d.signUps], ["Sign-ins", d.signIns], ["Failed sign-ins", d.failed], ["Purchases", d.purchases.length], ["Amount", peso(d.amount)]].forEach(function (p) {
+            var c = el("div"); c.appendChild(el("div", { "class": "k" }, p[0])); c.appendChild(el("div", { "class": "v" }, String(p[1]))); grid.appendChild(c);
+        });
+        body.appendChild(grid);
+        if (d.purchases.length) {
+            var t = el("table", { "class": "table mini" });
+            var hr = el("tr"); ["Time", "Buyer", "Item", "Qty", "Total"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+            var th = el("thead"); th.appendChild(hr); t.appendChild(th);
+            var tb = el("tbody");
+            d.purchases.forEach(function (p) {
+                var tr = el("tr");
+                [p.time, p.buyer, p.item, String(p.qty), peso(p.total)].forEach(function (v) { tr.appendChild(el("td", null, v)); });
+                tb.appendChild(tr);
+            });
+            t.appendChild(tb);
+            var sc = el("div", { "class": "table-scroll" }); sc.appendChild(t); body.appendChild(sc);
+        } else {
+            body.appendChild(el("p", { "class": "muted", style: "margin:.8rem 0 0" }, "No purchases on this day."));
+        }
+    }
+
+    var PIE_COLORS = ["#FF2A85", "#8196F0", "#F59E0B", "#35C38A", "#A06BEA"];
+    function donut(boxId, legendId, slices, format, centerLabel) {
+        var box = document.getElementById(boxId), legend = document.getElementById(legendId);
+        box.replaceChildren(); legend.replaceChildren();
+        var total = slices.reduce(function (a, s) { return a + s.value; }, 0);
+        if (total <= 0) { box.appendChild(el("p", { "class": "muted", style: "padding:2rem 0;text-align:center" }, "Nothing in this date range yet.")); return; }
+        var size = 200, cx = 100, cy = 100, r = 78, sw = 30, C = 2 * Math.PI * r, offset = 0;
+        var s = svg("svg", { viewBox: "0 0 " + size + " " + size, "class": "donut-svg" });
+        var ctrTop = svg("text", { x: cx, y: cy - 2, "text-anchor": "middle", "class": "d-top" }, format(total));
+        var ctrSub = svg("text", { x: cx, y: cy + 18, "text-anchor": "middle", "class": "d-sub" }, centerLabel);
+        var locked = -1, arcs = [], rows = [];
+        function focus(i) {
+            arcs.forEach(function (a, j) { a.setAttribute("class", "arc" + (i === j ? " on" : "") + (i >= 0 && i !== j ? " dim" : "")); });
+            rows.forEach(function (rw, j) { rw.classList.toggle("on", i === j); });
+            if (i >= 0) { ctrTop.textContent = format(slices[i].value); ctrSub.textContent = slices[i].label + " " + Math.round(slices[i].value * 100 / total) + "%"; }
+            else { ctrTop.textContent = format(total); ctrSub.textContent = centerLabel; }
+        }
+        slices.forEach(function (sl, i) {
+            var len = C * sl.value / total;
+            var c = svg("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: sl.color, "stroke-width": sw, "stroke-dasharray": Math.max(0, len - (slices.length > 1 ? 2 : 0)) + " " + (C - len + (slices.length > 1 ? 2 : 0)), "stroke-dashoffset": -offset, transform: "rotate(-90 " + cx + " " + cy + ")", "class": "arc", tabindex: 0, role: "button", "aria-label": sl.label + ": " + format(sl.value) });
+            offset += len;
+            c.addEventListener("mouseenter", function () { if (locked < 0) focus(i); });
+            c.addEventListener("mousemove", function (e) { showTip(e, [sl.label, format(sl.value) + " (" + Math.round(sl.value * 100 / total) + "%)"].concat(sl.extra || [])); });
+            c.addEventListener("mouseleave", function () { hideTip(); if (locked < 0) focus(-1); });
+            c.addEventListener("click", function () { locked = (locked === i) ? -1 : i; focus(locked); });
+            c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); locked = (locked === i) ? -1 : i; focus(locked); } });
+            arcs.push(c); s.appendChild(c);
+            var row = el("button", { type: "button", "class": "dl-row" });
+            row.appendChild(el("i", { style: "background:" + sl.color }));
+            var tx = el("span", { "class": "dl-text" }); tx.appendChild(el("strong", null, sl.label)); tx.appendChild(el("small", null, (sl.extra || []).join(" \u00B7 ")));
+            row.appendChild(tx);
+            row.appendChild(el("b", null, format(sl.value) + "  " + Math.round(sl.value * 100 / total) + "%"));
+            row.addEventListener("mouseenter", function () { if (locked < 0) focus(i); });
+            row.addEventListener("mouseleave", function () { if (locked < 0) focus(-1); });
+            row.addEventListener("click", function () { locked = (locked === i) ? -1 : i; focus(locked); });
+            rows.push(row); legend.appendChild(row);
+        });
+        s.appendChild(ctrTop); s.appendChild(ctrSub);
+        box.appendChild(s);
+        focus(-1);
+    }
+
+    var metric = "revenue";
+    function drawTypePie() {
+        var slices = DATA.byType.map(function (t, i) {
+            return { label: t.name, value: metric === "revenue" ? t.revenue : t.units, color: PIE_COLORS[i % PIE_COLORS.length],
+                     extra: [t.orders + (t.orders === 1 ? " order" : " orders"), metric === "revenue" ? t.units + " units" : peso(t.revenue)] };
+        });
+        donut("type-donut", "type-legend", slices, metric === "revenue" ? peso : function (v) { return v + (v === 1 ? " unit" : " units"); }, metric === "revenue" ? "total" : "bought");
+    }
+    function drawSignInPie() {
+        var ok = DATA.signIns, bad = DATA.failed;
+        donut("signin-donut", "signin-legend",
+            [{ label: "Successful", value: ok, color: "#8196F0", extra: [] }, { label: "Failed", value: bad, color: "#F59E0B", extra: [] }].filter(function (x) { return x.value > 0; }),
+            function (v) { return String(v); }, "attempts");
+    }
+
+    document.getElementById("line-legend").addEventListener("click", function (e) {
+        var b = e.target.closest(".lg"); if (!b) return;
+        var k = b.getAttribute("data-series");
+        var onCount = Object.keys(visible).filter(function (x) { return visible[x]; }).length;
+        if (visible[k] && onCount === 1) return;
+        visible[k] = !visible[k]; b.classList.toggle("on", visible[k]); drawLine();
+    });
+    document.getElementById("pie-metric").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        metric = b.getAttribute("data-metric");
+        this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        drawTypePie();
+    });
+    window.addEventListener("scroll", hideTip, { passive: true });
+
+    drawLine(); drawBars(); drawDay(); drawTypePie(); drawSignInPie();
+})();
+</script>
+}

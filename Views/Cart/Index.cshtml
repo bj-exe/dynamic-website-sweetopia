@@ -1,0 +1,65 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="eyebrow">Your cart</div>
+        <h1 class="display">Ready to treat yourself?</h1>
+        <p class="lead">Review your sweets, then place your order. It will appear in My purchases.</p>
+
+        @if (Model.Lines.Count == 0)
+        {
+            <div class="empty">
+                <img src="~/images/photos/logo.png" alt="Sweetopia logo" />
+                <h2>Your cart is empty</h2>
+                <p>Add something sweet from our products and services.</p>
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Offerings">Browse products &amp; services</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-card" style="margin-top:1.6rem">
+                <div class="table-scroll">
+                    <table class="table">
+                        <thead><tr><th>Item</th><th>Price</th><th>Quantity</th><th class="text-end">Total</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var line in Model.Lines)
+                            {
+                                <tr>
+                                    <td><div class="cell-item"><img src="@ItemImages.Url(line.Item.ImageKey)" alt="" /> @line.Item.Name</div></td>
+                                    <td>@Format.Peso(line.Item.Price)</td>
+                                    <td>
+                                        <form asp-action="Update" method="post" class="qty-form">
+                                            <input type="hidden" name="itemId" value="@line.Item.Id" />
+                                            <input type="number" name="quantity" value="@line.Quantity" min="1" max="99" class="input" aria-label="Quantity" />
+                                            <button type="submit" class="icon-btn" aria-label="Update quantity"><icon name="check" size="16" /></button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end"><strong>@Format.Peso(line.Total)</strong></td>
+                                    <td class="text-end">
+                                        <form asp-action="Remove" method="post" style="margin:0">
+                                            <input type="hidden" name="itemId" value="@line.Item.Id" />
+                                            <button type="submit" class="icon-btn danger" aria-label="Remove @line.Item.Name"><icon name="trash-2" size="16" /></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <a class="btn btn-outline" asp-controller="Home" asp-action="Offerings">Keep shopping</a>
+                <div style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap">
+                    <div><span class="muted">Total</span> <span class="total-big" style="font-family:var(--font-num);font-weight:700;font-size:1.6rem;color:var(--rose)">@Format.Peso(Model.Total)</span></div>
+                    <form asp-action="Checkout" method="post" style="margin:0" data-loading-label="Placing your order…">
+                        <button type="submit" class="btn btn-primary">Place order</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,29 @@
+@model Item
+@{
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    int tint = Format.Tint(Model.Id);
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<article class="pcard" data-reveal>
+    <div class="pcard-top t@(tint)">
+        <span class="pill white">@Model.Type</span>
+        <img src="@ItemImages.Url(Model.ImageKey)" alt="@Model.Name" />
+        <svg class="wave-card" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0,14 C60,30 120,0 200,14 C280,28 340,2 400,14 L400,26 L0,26 Z" fill="#fff" /></svg>
+    </div>
+    <div class="pcard-body">
+        <div class="pcard-cat">@Model.Category</div>
+        <div class="pcard-name">@Model.Name</div>
+        <div class="pcard-row">
+            <div><span class="from">From</span><span class="price">@Format.Peso(Model.Price)</span></div>
+            @if (!isAdmin)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" data-add-to-cart>
+                    <input type="hidden" name="itemId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit" class="btn-add">Add <icon name="shopping-bag" size="16" /></button>
+                </form>
+            }
+        </div>
+    </div>
+</article>

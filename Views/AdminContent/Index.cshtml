@@ -1,0 +1,42 @@
+@model BusinessProfile
+@{
+    ViewData["Title"] = "Content manager";
+}
+
+<div class="admin-card">
+    <div class="card-head">
+        <div>
+            <div class="eyebrow">Store management</div>
+            <h2>Content</h2>
+        </div>
+    </div>
+    <p class="muted" style="margin-top:-.4rem">The text on the Home, About and Contact pages is stored in the database. Edit a section and the change goes live right away. Products and owners have their own pages in the sidebar.</p>
+
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Updated</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td class="name">About the business</td>
+                    <td>Brand details</td>
+                    <td><span class="dot good">Published</span></td>
+                    <td>@Format.Day(Model.AboutUpdatedAt)</td>
+                    <td><div class="actions">
+                        <a class="icon-btn" asp-controller="Home" asp-action="About" title="View" aria-label="View the About page"><icon name="eye" size="16" /></a>
+                        <a class="icon-btn" asp-action="EditAbout" title="Edit" aria-label="Edit About the business"><icon name="pencil" size="16" /></a>
+                    </div></td>
+                </tr>
+                <tr>
+                    <td class="name">Contact information</td>
+                    <td>Store details</td>
+                    <td><span class="dot good">Published</span></td>
+                    <td>@Format.Day(Model.ContactUpdatedAt)</td>
+                    <td><div class="actions">
+                        <a class="icon-btn" asp-controller="Home" asp-action="Contact" title="View" aria-label="View the Contact page"><icon name="eye" size="16" /></a>
+                        <a class="icon-btn" asp-action="EditContact" title="Edit" aria-label="Edit Contact information"><icon name="pencil" size="16" /></a>
+                    </div></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

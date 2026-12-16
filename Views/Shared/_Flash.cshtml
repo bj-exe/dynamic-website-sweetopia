@@ -1,0 +1,8 @@
+@if (TempData["Success"] != null)
+{
+    <div class="flash success"><icon name="check" size="18" /> @TempData["Success"]<button type="button" class="close" data-close-flash aria-label="Close"><icon name="x" size="16" /></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="flash error"><icon name="circle-alert" size="18" /> @TempData["Error"]<button type="button" class="close" data-close-flash aria-label="Close"><icon name="x" size="16" /></button></div>
+}

@@ -1,0 +1,27 @@
+@model Owner
+@{
+    ViewData["Title"] = "Owner details";
+}
+
+<a class="back" href="/Admin/Owners"><icon name="arrow-left" size="16" /> Back to owners</a>
+
+<div class="detail-grid">
+    <div class="admin-card" style="margin:0">
+        <div class="kv"><div class="k">Full name</div><div>@Model.FullName</div></div>
+        <div class="kv"><div class="k">Role</div><div>@Model.Position</div></div>
+        <div class="kv"><div class="k">Email</div><div>@(string.IsNullOrWhiteSpace(Model.Email) ? "Not provided" : Model.Email)</div></div>
+        <div class="kv"><div class="k">Bio</div><div>@Model.Bio</div></div>
+        <div class="kv"><div class="k">Display order</div><div>@Model.DisplayOrder</div></div>
+        <div class="kv"><div class="k">Status</div><div><span class="dot @(Model.IsActive ? "good" : "bad")">@(Model.IsActive ? "Shown on the website" : "Hidden")</span></div></div>
+        <div class="kv"><div class="k">Last updated</div><div>@Format.When(Model.UpdatedAt)</div></div>
+    </div>
+    <div class="admin-card" style="margin:0;align-self:start">
+        <div class="eyebrow">Actions</div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-id="@Model.Id"><icon name="pencil" size="16" /> Edit</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" style="margin:0" onsubmit="return confirm('Delete @Model.FullName?');">
+                <button type="submit" class="btn btn-danger btn-sm"><icon name="trash-2" size="16" /> Delete</button>
+            </form>
+        </div>
+    </div>
+</div>

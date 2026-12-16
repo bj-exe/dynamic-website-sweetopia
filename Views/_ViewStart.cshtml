@@ -1,0 +1,4 @@
+@{
+    string area = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    Layout = area.StartsWith("Admin") ? "_AdminLayout" : "_Layout";
+}

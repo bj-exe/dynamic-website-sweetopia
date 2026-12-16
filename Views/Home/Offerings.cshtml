@@ -1,0 +1,101 @@
+@model OfferingsViewModel
+@{
+    ViewData["Title"] = "Products & Services";
+    string? type = Model.Type;
+    bool isFiltered = !string.IsNullOrEmpty(Model.Query) || Model.Category != null;
+    bool isAdmin = User.IsInRole(Roles.Admin);
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+    string Tab(string? t) => type == t ? "tab active" : "tab";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="eyebrow">The shop</div>
+        <h1 class="display">A whole lot of sweet.</h1>
+        <p class="lead">Good things come in colorful little packages. Find your new favorite, or let us make something just for you.</p>
+
+        <nav class="tabs" aria-label="Offering type">
+            <a class="@Tab(null)" aria-current="@(type == null ? "page" : null)" asp-action="Offerings" asp-route-q="@Model.Query" asp-route-category="@Model.Category">All</a>
+            <a class="@Tab(ItemTypes.Product)" aria-current="@(type == ItemTypes.Product ? "page" : null)" asp-action="Offerings" asp-route-type="@ItemTypes.Product" asp-route-q="@Model.Query" asp-route-category="@Model.Category">Products</a>
+            <a class="@Tab(ItemTypes.Service)" aria-current="@(type == ItemTypes.Service ? "page" : null)" asp-action="Offerings" asp-route-type="@ItemTypes.Service" asp-route-q="@Model.Query" asp-route-category="@Model.Category">Services</a>
+            <a class="@Tab(ItemTypes.Equipment)" aria-current="@(type == ItemTypes.Equipment ? "page" : null)" asp-action="Offerings" asp-route-type="@ItemTypes.Equipment" asp-route-q="@Model.Query" asp-route-category="@Model.Category">Equipment</a>
+        </nav>
+
+        <form class="shop-filters" asp-action="Offerings" method="get" role="search" aria-label="Shop catalog" data-loading-label="Searching the shop…">
+            @if (type != null)
+            {
+                <input type="hidden" name="type" value="@type" />
+            }
+            <div class="shop-search">
+                <label for="shop-query" class="label">Search the shop</label>
+                <input id="shop-query" name="q" type="search" class="input" value="@Model.Query" placeholder="Try strawberry or caramel" />
+            </div>
+            <div>
+                <label for="shop-category" class="label">Category</label>
+                <select id="shop-category" name="category" class="select">
+                    <option value="">All categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category" selected="@(category == Model.Category)">@category</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+            @if (isFiltered)
+            {
+                <a asp-action="Offerings" asp-route-type="@type" class="btn btn-outline">Clear filters</a>
+            }
+        </form>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="empty">
+                <h2>@(isFiltered ? "No matching items" : "Nothing here yet")</h2>
+                <p>@(isFiltered ? "Try a different search or category." : "Please check back soon.")</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid-3">
+                @foreach (var item in Model.Items)
+                {
+                    bool equipment = item.Type == ItemTypes.Equipment;
+                    <article class="ocard" id="item-@item.Id" data-reveal>
+                        <div class="ocard-img t@(Format.Tint(item.Id))">
+                            <i class="d1"></i><i class="d2"></i>
+                            <img src="@ItemImages.Url(item.ImageKey)" alt="" loading="lazy" />
+                        </div>
+                        <div class="ocard-body">
+                            <div class="ocard-tags">
+                                <span class="pill rose">@item.Type</span>
+                                @if (!string.IsNullOrWhiteSpace(item.Category)) { <span class="pill">@item.Category</span> }
+                            </div>
+                            <h3>@item.Name</h3>
+                            <p>@item.Description</p>
+                            <div class="ocard-foot">
+                                @if (equipment)
+                                {
+                                    <span class="ask">Ask for pricing</span>
+                                    <a class="round-add" asp-action="Contact" aria-label="Ask about @item.Name"><icon name="plus" size="18" /></a>
+                                }
+                                else
+                                {
+                                    <span class="price">@Format.Peso(item.Price)@if (!string.IsNullOrWhiteSpace(item.Unit)) { <small> / @item.Unit</small> }</span>
+                                    @if (!isAdmin)
+                                    {
+                                        <form asp-controller="Cart" asp-action="Add" method="post" data-add-to-cart>
+                                            <input type="hidden" name="itemId" value="@item.Id" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit" class="round-add" aria-label="Add @item.Name to cart"><icon name="plus" size="18" /></button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>

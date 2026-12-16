@@ -1,0 +1,46 @@
+@model UserDetailsViewModel
+@{
+    var u = Model.User;
+    bool active = u.Status == UserStatus.Active;
+    ViewData["Title"] = "User details";
+}
+
+<a class="back" href="/Admin/Users"><icon name="arrow-left" size="16" /> Back to users</a>
+
+<div class="note"><icon name="eye" size="18" /> View only. User information can be changed only by the user.</div>
+
+<div class="detail-grid">
+    <div class="admin-card" style="margin:0">
+        <div class="card-head"><div><div class="eyebrow">Store management</div><h2>@u.FullName</h2></div><span class="dot @(active ? "good" : "bad")">@u.Status</span></div>
+        <div class="kv"><div class="k">First name</div><div>@u.FirstName</div></div>
+        <div class="kv"><div class="k">Last name</div><div>@u.LastName</div></div>
+        <div class="kv"><div class="k">Email</div><div>@u.Email</div></div>
+        <div class="kv"><div class="k">Phone</div><div>@(string.IsNullOrWhiteSpace(u.Phone) ? "Not provided" : u.Phone)</div></div>
+        <div class="kv"><div class="k">Street</div><div>@(string.IsNullOrWhiteSpace(u.Street) ? "Not provided" : u.Street)</div></div>
+        <div class="kv"><div class="k">City</div><div>@(string.IsNullOrWhiteSpace(u.City) ? "Not provided" : u.City)</div></div>
+        <div class="kv"><div class="k">Province</div><div>@(string.IsNullOrWhiteSpace(u.Province) ? "Not provided" : u.Province)</div></div>
+        <div class="kv"><div class="k">Postal code</div><div>@(string.IsNullOrWhiteSpace(u.PostalCode) ? "Not provided" : u.PostalCode)</div></div>
+        <div class="kv"><div class="k">Joined</div><div>@Format.When(u.CreatedAt)</div></div>
+        <div class="kv"><div class="k">Last sign-in</div><div>@(u.LastLoginAt.HasValue ? Format.When(u.LastLoginAt.Value) : "Never")</div></div>
+    </div>
+    <div>
+        <div class="stats" style="grid-template-columns:1fr 1fr">
+            <div class="stat"><div class="k">Sign-ins</div><div class="v">@Model.SignInCount</div></div>
+            <div class="stat"><div class="k">Purchases</div><div class="v">@Model.PurchaseCount</div></div>
+            <div class="stat" style="grid-column:1/-1"><div class="k">Total spent</div><div class="v">@Format.Peso(Model.TotalSpent)</div></div>
+        </div>
+        <div class="admin-card">
+            <div class="eyebrow">Actions</div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem">
+                <form asp-action="SetStatus" asp-route-id="@u.Id" method="post" style="margin:0">
+                    <input type="hidden" name="status" value="@(active ? "Inactive" : "Active")" />
+                    <input type="hidden" name="returnTo" value="details" />
+                    <button type="submit" class="btn btn-outline btn-sm"><icon name="@(active ? "user-x" : "user-check")" size="16" /> @(active ? "Tag as inactive" : "Tag as active")</button>
+                </form>
+                <form asp-action="Remove" asp-route-id="@u.Id" method="post" style="margin:0" onsubmit="return confirm('Remove @u.FullName permanently?');">
+                    <button type="submit" class="btn btn-danger btn-sm"><icon name="trash-2" size="16" /> Remove user</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+@model BusinessProfile
+
+<div class="who">
+    <div class="blob" data-reveal>
+        <div class="blob-disc"><img src="~/images/photos/about-us.jpg" alt="Handfuls of colorful candy" /></div>
+        <span class="spark s1"><partial name="_Sparkle" model="30" /></span>
+        <span class="spark s2"><partial name="_Sparkle" model="16" /></span>
+    </div>
+    <div data-reveal="follow">
+        <div class="eyebrow">Who we are</div>
+        <h2>@Model.AboutHeading</h2>
+        <p>@Model.About</p>
+    </div>
+</div>
+
+<div class="mv">
+    <div class="mv-card mission" data-reveal>
+        <img src="~/images/candy/tulip.png" alt="" />
+        <div class="eyebrow">Our mission</div>
+        <h3>@Model.MissionTitle</h3>
+        <p>@Model.Mission</p>
+    </div>
+    <div class="mv-card vision" data-reveal="follow">
+        <img src="~/images/candy/rainbow.png" alt="" />
+        <div class="eyebrow">Our vision</div>
+        <h3>@Model.VisionTitle</h3>
+        <p>@Model.Vision</p>
+    </div>
+</div>
