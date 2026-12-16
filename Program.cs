@@ -13,6 +13,10 @@ CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
 CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
 
 var builder = WebApplication.CreateBuilder(args);
+bool development = builder.Environment.IsDevelopment();
+string? connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Set ConnectionStrings__DefaultConnection to the SQL Server connection string.");
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -28,7 +32,7 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(connectionString));
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -61,11 +65,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    DatabaseSetup.Prepare(db, app.Logger, app.Configuration.GetValue<bool>("Database:RecreateWhenModelChanges"));
-    DbSeeder.Seed(db);
+    DatabaseSetup.Prepare(db, app.Logger, development && app.Configuration.GetValue<bool>("Database:RecreateWhenModelChanges"));
+    DbSeeder.Seed(db, app.Configuration, development);
 }
 
-if (!app.Environment.IsDevelopment())
+if (!development)
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();

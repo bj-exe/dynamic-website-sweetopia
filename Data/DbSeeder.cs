@@ -9,18 +9,30 @@ public static class DbSeeder
     public const string AdminPassword = "Admin@123";
     public const string SampleCustomerPassword = "Customer@123";
 
-    public static void Seed(AppDbContext db)
+    public static void Seed(AppDbContext db, IConfiguration configuration, bool development)
     {
         var have = db.CallOne<SetupCountsRow>("usp_Setup_Counts") ?? new SetupCountsRow();
 
         if (have.Admins == 0)
         {
+            string? email = configuration["Seed:AdminEmail"]?.Trim().ToLowerInvariant();
+            string? password = configuration["Seed:AdminPassword"];
+            if (development)
+            {
+                email ??= AdminEmail;
+                password ??= AdminPassword;
+            }
+            else if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) || password.Length < 12)
+            {
+                throw new InvalidOperationException("Set Seed__AdminEmail and Seed__AdminPassword (at least 12 characters) to create the first administrator.");
+            }
+
             db.Run("usp_Users_Create", new
             {
                 FirstName = "Mia",
                 LastName = "Santos",
-                Email = AdminEmail,
-                PasswordHash = PasswordService.Hash(AdminPassword),
+                Email = email,
+                PasswordHash = PasswordService.Hash(password!),
                 Phone = "09175550192",
                 Street = "142 Maginhawa Street",
                 City = "Quezon City",
@@ -85,7 +97,7 @@ public static class DbSeeder
 
         db.Run("usp_SeedSweetCatalog");
 
-        if (have.Customers == 0)
+        if (development && have.Customers == 0)
             SeedSampleActivity(db);
     }
 
